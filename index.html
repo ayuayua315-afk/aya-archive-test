@@ -1677,21 +1677,21 @@
            phone keeps the LANDSCAPE PHONES block's
            unshifted frame, and wide screens are untouched. */
         @media (orientation: portrait) {
-          /* 2px left of the 3% position above
+          /* 3px left of the 3% position above
              (owner, 2026-12-16, later): the photograph
              alone moves — the calc keeps the established
-             3% right shift and subtracts exactly 2px
+             3% right shift and subtracts exactly 3px
              from it (15px left, then 10px back right,
-             then 3px further right),
+             then 3px further right, then 1px further left),
              so on the owner's iPhone portrait
-             view the initial Totori stands 2px left of
+             view the initial Totori stands 3px left of
              where it originally stood. The layer, the shade, the
              title and the red rule do not move, and the
              layer's overflow: hidden clipping (the
              no-overhang structure) is untouched. The
              pool placement rule does NOT apply to this
              photograph: it is the stated exception. */
-          .top-photo.is-initial-totori img { transform: translateX(calc(3% - 2px)); }
+          .top-photo.is-initial-totori img { transform: translateX(calc(3% - 3px)); }
         }
         /* the shade is a panel layer of its own; on phones
            it travels with the photo by the same 100vw shift
