@@ -277,6 +277,16 @@
         max-width: none; width: 100%;
         left: 0; right: 0;
         padding: 0;
+        /* the top screen is itself a clipping boundary
+           (owner, 2026-12-16): stated here on the panel
+           itself, not only inherited from .panel, so the
+           hero area's box is the outer wall for everything
+           the top screen paints — the photo layer and the
+           shade slide inside it on the Enter move and can
+           never draw outside the screen's own box, at rest
+           or mid-slide, whatever photograph stands in the
+           layer and however it is placed inside it. */
+        overflow: hidden;
         /* transparent: the photo layer and the black layer
            are this panel's own children (see .top-photo and
            .top-shade below) and show through the home scene;
@@ -495,6 +505,30 @@
       .top-photo {
         position: absolute; left: 0; top: 0; z-index: 0;
         height: 100%; aspect-ratio: 1400 / 2100;
+        /* the layer is the img's clipping boundary
+           (owner, 2026-12-16): overflow: hidden makes
+           the layer's own box the hard edge for its
+           contents, so an img that is shifted, enlarged
+           or re-placed inside the layer — the initial
+           Totori view's 3% right shift on portrait
+           phones, a pool photograph's offset in its
+           layer — can never paint past the layer's
+           edges. The clip is part of the layer's box,
+           so on the Enter slide the clip travels WITH
+           the layer and the photograph inside it: there
+           is no frame of the move, and no photograph or
+           placement, in which a shifted sliver of the
+           img can stand outside the layer — the failure
+           the owner saw mid-slide, where the Totori
+           img's shifted 3% overhang showed uncovered at
+           the screen's centre after the layer's own
+           faded right edge had passed it, is closed by
+           construction rather than by tuned offsets. At
+           rest nothing changes: the overhang the clip
+           removes rested off the screen's edge anyway,
+           and the layer's right-edge fade (::after,
+           inside the box) is untouched. */
+        overflow: hidden;
         /* one wide panel (owner, 2026-12-13): the cover
            photograph SLIDES off the left edge with the Enter
            move — it does not fade in place. The shift is the
@@ -3825,26 +3859,39 @@
 
       /* ================= TOP PHOTO POOL =================
          The randomly swapped-in top photographs (see
-         TOP_PHOTO_POOL and swapTopPhoto in the script):
-         every pool photograph is a portrait frame whose
-         single subject stands at its centre and fills
-         most of its width (measured across the pool:
-         the body spans roughly 85–98% of the frame), so
-         the initial view's full-height treatment cannot
-         show one whole — at full height the body's sides
-         run off the screen's edges on phones (the layer
-         is wider than the screen and rests shifted left)
-         and into the shade's solid black on wide screens.
-         A pool photograph therefore stands as a complete
-         frame on the black, inside the shade's clear
-         zone: the whole frame is on screen at every
-         width, the body's torso stays in the shade's
-         transparent stretch, and no part of the body
-         reaches the solid black (58.7svh on wide screens,
-         55vw on portrait phones). The layer itself —
-         its box, its rest offsets and its --p slide —
-         is untouched, as are the shade, the title and
-         the red rule: only the img inside the layer is
+         TOP_PHOTO_POOL and swapTopPhoto in the script).
+         Every pool photograph is a portrait 2:3 frame
+         whose single subject stands at its centre.
+         Display (owner, 2026-12-16): a pool photograph
+         is ENLARGED to the screen's full height, like
+         the initial Totori view — its box is the photo
+         layer's own box (top: 0, height: 100%), so the
+         photograph reaches the top and bottom edges of
+         the screen with no black margin above or below.
+         The earlier framed display (a small complete
+         frame centred on the black) is retired: the
+         owner found the black margins above and below
+         it wanting, and asked for the full-height form
+         even though a full-height 2:3 frame is wider
+         than the shade's clear zone, so the widest
+         bodies can no longer be guaranteed whole. What
+         is kept, as far as the geometry allows, is the
+         older rule that the body is cut by neither the
+         screen's edge nor the shade's solid black: the
+         subject stands at every frame's centre, so the
+         img is shifted left inside the layer until that
+         centre stands at the centre of the shade's
+         clear zone instead of at the layer's centre —
+         on wide screens the clear zone runs 0–58.7svh
+         (centre ≈29svh, against the layer centre's
+         33.3svh, hence a −6.5%-of-layer shift), and the
+         strip of layer the shift leaves uncovered at
+         the right lies inside the shade's solid black
+         (which starts at 88% of the layer's width), so
+         no gap ever shows. The layer itself — its box,
+         its rest offsets and its --p slide — is
+         untouched, as are the shade, the title and the
+         red rule: only the img inside the layer is
          re-placed, and only while the layer carries
          .is-pool-photo. That class — never the img's
          src, which the published build rewrites to a
@@ -3852,43 +3899,47 @@
          same discipline as .is-initial-totori: the
          markup carries .is-initial-totori for the first
          view, and a swap trades it for .is-pool-photo.
-         The img's box keeps the photographs' own 2:3,
-         so object-fit: cover shows the full frame,
-         uncropped, exactly as shot. */
+         The layer's own overflow: hidden (see
+         .top-photo) clips the shifted img to the
+         layer's box, so this placement, like every
+         other, is contained by construction. */
       .top-photo.is-pool-photo img {
         position: absolute;
-        left: 1.5svh; top: 50%;
-        width: 44svh; height: 66svh;
-        transform: translateY(-50%);
+        left: -6.5%; top: 0;
+        width: 100%; height: 100%;
+        transform: none;
         object-fit: cover; object-position: 50% 50%;
-        box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
+        box-shadow: none;
       }
-      /* portrait phones: the layer rests shifted left by
-         18% of its own width (see the phone block), so
-         the img's left first cancels that shift in the
-         layer's own measure (18% of the layer's width)
-         and then steps 1vw in from the screen's left
-         edge; the frame is 36vw wide, so the body —
-         centred in the frame — ends near 35vw, inside
-         the portrait fade's low-alpha stretch (it starts
-         at 31vw and is still only ~.14 at 35vw) and far
-         short of its solid black at 55vw, with the
-         title's black ground to the right untouched. */
+      /* portrait phones (and narrow portrait windows):
+         the layer rests shifted left by 18% of its own
+         width and is far wider than the screen (its
+         width is two-thirds of the tall viewport's
+         height), so the layer-centred subject would
+         stand at ≈46vw — deep in the portrait fade
+         (31–55vw) and at the edge of its solid black.
+         The stronger −12% shift brings the subject's
+         centre to ≈29vw on a tall phone, just inside
+         the fade's start: the torso stays in the
+         shade's transparent-to-light stretch and short
+         of the solid black at 55vw, and the uncovered
+         strip at the layer's right rests off the
+         screen's right edge or under that same solid
+         black, so it never shows. */
       @media (max-width: 859px) {
         .top-photo.is-pool-photo img {
-          left: calc(18% + 1vw);
-          width: 36vw; height: 54vw;
+          left: -12%;
         }
       }
       /* landscape phones: the layer stands unshifted at
-         the left edge (see the LANDSCAPE PHONES block),
-         so the cancellation above would push the frame
-         needlessly right; it stands 1vw in from the edge
-         instead, sized against the short screen. */
+         the left edge and the shade keeps its svh-priced
+         stops (see the LANDSCAPE PHONES block), so the
+         wide-screen placement above is the right one —
+         the phone shift would push the subject needlessly
+         left on the short screen. */
       @media (orientation: landscape) and (max-height: 500px) and (max-width: 859px) {
         .top-photo.is-pool-photo img {
-          left: 1vw;
-          width: 20vw; height: 30vw;
+          left: -6.5%;
         }
       }
       /* ================= end of TOP PHOTO POOL ================= */
@@ -4509,9 +4560,10 @@
              (see TOP PHOTO POOL in the stylesheet): the
              swap trades .is-initial-totori for
              .is-pool-photo, so a drawn photograph stands
-             as a complete frame in the shade's clear
-             zone, its body cut by neither the screen's
-             edges nor the black gradient. */
+             at the screen's full height, its subject
+             centred in the shade's clear zone, clipped
+             to the photo layer's box like every other
+             placement of the layer's img. */
           if (topPhotoImg.parentElement) {
             topPhotoImg.parentElement.classList.remove("is-initial-totori");
             topPhotoImg.parentElement.classList.add("is-pool-photo");
