@@ -1677,19 +1677,20 @@
            phone keeps the LANDSCAPE PHONES block's
            unshifted frame, and wide screens are untouched. */
         @media (orientation: portrait) {
-          /* 15px further left than the 3% position above
+          /* 5px left of the 3% position above
              (owner, 2026-12-16, later): the photograph
              alone moves — the calc keeps the established
-             3% right shift and subtracts exactly 15px
-             from it, so on the owner's iPhone portrait
-             view the initial Totori stands 15px left of
-             where it stood. The layer, the shade, the
+             3% right shift and subtracts exactly 5px
+             from it (15px left, then 10px back right),
+             so on the owner's iPhone portrait
+             view the initial Totori stands 5px left of
+             where it originally stood. The layer, the shade, the
              title and the red rule do not move, and the
              layer's overflow: hidden clipping (the
              no-overhang structure) is untouched. The
              pool placement rule does NOT apply to this
              photograph: it is the stated exception. */
-          .top-photo.is-initial-totori img { transform: translateX(calc(3% - 15px)); }
+          .top-photo.is-initial-totori img { transform: translateX(calc(3% - 5px)); }
         }
         /* the shade is a panel layer of its own; on phones
            it travels with the photo by the same 100vw shift
@@ -4510,8 +4511,8 @@
            the Totori photograph the markup carries. Each
            time the visitor comes back to the top screen
            from the select screen, the photograph is swapped
-           for one drawn at random from the pool below —
-           photographs already on the site, reused as they
+           for the next one from a shuffled queue of the
+           pool below — photographs already on the site, reused as they
            are (the pool's first entry is the second
            photograph of Hifumi's 2020_0926 album). Each
            entry names the existing file in place, in the
@@ -4535,9 +4536,17 @@
            layer is still off the left edge, so the new
            photograph is the one that slides in; the pool is
            preloaded at startup so it is ready by then.
-           When the pool holds more than one photograph,
-           the one currently shown is left out of the draw,
-           so a return always changes the picture. */
+           No-repeat shuffle queue (owner, 2026-12-16,
+           later): the pool is shuffled into a queue and
+           dealt from its head, so within one cycle no
+           photograph appears twice. When the queue runs
+           out, all 14 are reshuffled into a new cycle;
+           if the new cycle's head is the photograph
+           currently shown (and the pool holds more than
+           one), it is swapped with another place in the
+           queue so a return always changes the picture.
+           The queue lives only in memory for this page
+           load and resets on reload. */
         var topPhotoImg = document.getElementById("topPhotoImg");
         /* each entry also carries its measured centre
            (owner, 2026-12-16): cx / cy are percentages
@@ -4597,11 +4606,40 @@
           im.addEventListener("error", function () { var im2 = new Image(); im2.src = "assets/" + p.src; });
           im.src = p.src;
         });
+        /* urn model (Max/MSP urn / urn-jb, owner,
+           2026-12-16): the pool is an urn — all 14
+           photographs are shuffled into a queue and
+           drawn out one by one without replacement, so
+           no photograph repeats inside a cycle. When
+           the urn is empty it is refilled with a fresh
+           shuffle of all 14, and the boundary is also
+           repeat-free: if the new cycle's head is the
+           photograph currently shown — which is the
+           last photograph drawn in the previous cycle —
+           it is swapped with a later place in the queue
+           (pool of 2 or more), so the same photograph
+           can never appear twice in a row across the
+           shuffle boundary either. The queue is held
+           only in this variable: it lives for the page
+           load and resets on reload. */
+        var topPhotoQueue = [];
+        function refillTopPhotoQueue() {
+          var arr = TOP_PHOTO_POOL.slice();
+          for (var i = arr.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+          }
+          if (arr.length > 1 && arr[0].src === topPhotoCur) {
+            var swapIdx = 1 + Math.floor(Math.random() * (arr.length - 1));
+            var head = arr[0]; arr[0] = arr[swapIdx]; arr[swapIdx] = head;
+          }
+          topPhotoQueue = arr;
+        }
         function swapTopPhoto() {
           if (!topPhotoImg || !TOP_PHOTO_POOL.length) { return; }
-          var choices = TOP_PHOTO_POOL.filter(function (p) { return p.src !== topPhotoCur; });
-          if (!choices.length) { choices = TOP_PHOTO_POOL; }
-          var pick = choices[Math.floor(Math.random() * choices.length)];
+          if (!topPhotoQueue.length) { refillTopPhotoQueue(); }
+          var pick = topPhotoQueue.shift();
+          if (!pick) { return; }
           if (pick.src === topPhotoCur) { return; }
           topPhotoCur = pick.src;
           delete topPhotoImg.dataset.fbDone;
