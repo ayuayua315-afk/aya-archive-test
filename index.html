@@ -1677,7 +1677,19 @@
            phone keeps the LANDSCAPE PHONES block's
            unshifted frame, and wide screens are untouched. */
         @media (orientation: portrait) {
-          .top-photo.is-initial-totori img { transform: translateX(3%); }
+          /* 15px further left than the 3% position above
+             (owner, 2026-12-16, later): the photograph
+             alone moves — the calc keeps the established
+             3% right shift and subtracts exactly 15px
+             from it, so on the owner's iPhone portrait
+             view the initial Totori stands 15px left of
+             where it stood. The layer, the shade, the
+             title and the red rule do not move, and the
+             layer's overflow: hidden clipping (the
+             no-overhang structure) is untouched. The
+             pool placement rule does NOT apply to this
+             photograph: it is the stated exception. */
+          .top-photo.is-initial-totori img { transform: translateX(calc(3% - 15px)); }
         }
         /* the shade is a panel layer of its own; on phones
            it travels with the photo by the same 100vw shift
@@ -3860,8 +3872,7 @@
       /* ================= TOP PHOTO POOL =================
          The randomly swapped-in top photographs (see
          TOP_PHOTO_POOL and swapTopPhoto in the script).
-         Every pool photograph is a portrait 2:3 frame
-         whose single subject stands at its centre.
+         Every pool photograph is a portrait 2:3 frame.
          Display (owner, 2026-12-16): a pool photograph
          is ENLARGED to the screen's full height, like
          the initial Totori view — its box is the photo
@@ -3874,38 +3885,63 @@
          it wanting, and asked for the full-height form
          even though a full-height 2:3 frame is wider
          than the shade's clear zone, so the widest
-         bodies can no longer be guaranteed whole. What
-         is kept, as far as the geometry allows, is the
-         older rule that the body is cut by neither the
-         screen's edge nor the shade's solid black: the
-         subject stands at every frame's centre, so the
-         img is shifted left inside the layer until that
-         centre stands at the centre of the shade's
-         clear zone instead of at the layer's centre —
+         bodies can no longer be guaranteed whole.
+         Placement rule (owner, 2026-12-16, updated —
+         these two rules only, and for the pool's 14
+         photographs only; the initial Totori view is
+         the stated exception and keeps its own place):
+           1. If a face is in the photograph, the FACE
+              is centred.
+           2. If there is no face, the BODY is centred.
+         "Centred" means: the measured centre point of
+         the face (or, for the two back views with no
+         face, of the body) stands at the centre of
+         the shade's clear zone. Each pool entry in
+         the script carries its measured centre as
+         cx / cy (percentages of the photograph's own
+         frame) and its kind (face / body); the swap
+         copies cx onto the layer as the CSS variable
+         --pool-cx and as data-center-x / data-center-y
+         / data-center-kind attributes — keyed on the
+         .is-pool-photo class and on data attributes,
+         never on the img's src or a file name, which
+         the published build rewrites to a hashed name,
+         so the rule fires in the published form
+         exactly as in preview. Only the HORIZONTAL
+         position is decided from cx: the full-height
+         display is kept, so the vertical place does
+         not move. The img is shifted inside the layer
+         until cx stands at the clear zone's centre:
          on wide screens the clear zone runs 0–58.7svh
-         (centre ≈29svh, against the layer centre's
-         33.3svh, hence a −6.5%-of-layer shift), and the
-         strip of layer the shift leaves uncovered at
-         the right lies inside the shade's solid black
-         (which starts at 88% of the layer's width), so
-         no gap ever shows. The layer itself — its box,
-         its rest offsets and its --p slide — is
-         untouched, as are the shade, the title and the
-         red rule: only the img inside the layer is
-         re-placed, and only while the layer carries
+         (centre ≈29svh; against the layer, whose width
+         is 66.7svh, that centre is the 43.5%-of-layer
+         point the earlier uniform −6.5% shift priced
+         for a subject at exactly 50%), so
+         left = 43.5% − cx. For a subject at cx = 50%
+         this reproduces the earlier −6.5% exactly;
+         every other photograph moves by exactly its
+         measured offset from 50%. The strip of layer
+         the shift leaves uncovered at the right lies
+         inside the shade's solid black (which starts
+         at 88% of the layer's width), so no gap ever
+         shows. The layer itself — its box, its rest
+         offsets and its --p slide — is untouched, as
+         are the shade, the title and the red rule:
+         only the img inside the layer is re-placed,
+         and only while the layer carries
          .is-pool-photo. That class — never the img's
-         src, which the published build rewrites to a
-         hashed name — is what keys the treatment, the
-         same discipline as .is-initial-totori: the
-         markup carries .is-initial-totori for the first
-         view, and a swap trades it for .is-pool-photo.
-         The layer's own overflow: hidden (see
-         .top-photo) clips the shifted img to the
-         layer's box, so this placement, like every
-         other, is contained by construction. */
+         src — is what keys the treatment, the same
+         discipline as .is-initial-totori: the markup
+         carries .is-initial-totori for the first view,
+         and a swap trades it for .is-pool-photo. The
+         layer's own overflow: hidden (see .top-photo)
+         clips the shifted img to the layer's box, so
+         this placement, like every other, is
+         contained by construction. */
+      .top-photo.is-pool-photo { --pool-cx: 50%; }
       .top-photo.is-pool-photo img {
         position: absolute;
-        left: -6.5%; top: 0;
+        left: calc(43.5% - var(--pool-cx, 50%)); top: 0;
         width: 100%; height: 100%;
         transform: none;
         object-fit: cover; object-position: 50% 50%;
@@ -3915,20 +3951,25 @@
          the layer rests shifted left by 18% of its own
          width and is far wider than the screen (its
          width is two-thirds of the tall viewport's
-         height), so the layer-centred subject would
+         height), so a layer-centred subject would
          stand at ≈46vw — deep in the portrait fade
          (31–55vw) and at the edge of its solid black.
-         The stronger −12% shift brings the subject's
-         centre to ≈29vw on a tall phone, just inside
-         the fade's start: the torso stays in the
-         shade's transparent-to-light stretch and short
-         of the solid black at 55vw, and the uncovered
-         strip at the layer's right rests off the
-         screen's right edge or under that same solid
-         black, so it never shows. */
+         The phone target is therefore the 38%-of-layer
+         point (the earlier uniform −12% shift priced
+         for a subject at exactly 50%), which brings a
+         50% subject's centre to ≈29vw on a tall phone,
+         just inside the fade's start: the torso stays
+         in the shade's transparent-to-light stretch
+         and short of the solid black at 55vw, and the
+         uncovered strip at the layer's right rests off
+         the screen's right edge or under that same
+         solid black, so it never shows. Per
+         photograph, left = 38% − cx, so each measured
+         face (or body) centre lands on that same
+         phone centre of the clear zone. */
       @media (max-width: 859px) {
         .top-photo.is-pool-photo img {
-          left: -12%;
+          left: calc(38% - var(--pool-cx, 50%));
         }
       }
       /* landscape phones: the layer stands unshifted at
@@ -3939,7 +3980,7 @@
          left on the short screen. */
       @media (orientation: landscape) and (max-height: 500px) and (max-width: 859px) {
         .top-photo.is-pool-photo img {
-          left: -6.5%;
+          left: calc(43.5% - var(--pool-cx, 50%));
         }
       }
       /* ================= end of TOP PHOTO POOL ================= */
@@ -4498,34 +4539,48 @@
            the one currently shown is left out of the draw,
            so a return always changes the picture. */
         var topPhotoImg = document.getElementById("topPhotoImg");
+        /* each entry also carries its measured centre
+           (owner, 2026-12-16): cx / cy are percentages
+           of the photograph's own frame, and kind says
+           what the centre is — "face" where a face is
+           in the photograph (the placement rule centres
+           the face), "body" for the two back views with
+           no face (the rule centres the body instead).
+           The values are the owner's measurements, used
+           exactly as given; only cx decides the
+           horizontal place (see TOP PHOTO POOL in the
+           stylesheet), the full-height display is kept.
+           The initial Totori photograph is NOT in this
+           pool and takes no centre from here: it is the
+           rule's stated exception. */
         var TOP_PHOTO_POOL = [
-          { src: "https://ayas-archive.com/photos/hifumi-2020_0926-002.jpg",
+          { src: "https://ayas-archive.com/photos/hifumi-2020_0926-002.jpg", cx: 52.0, cy: 26.2, kind: "face",
             alt: "白い背景にピクセル柄の星が散る中、両手でハートの形を作る滝本ひふみの着ぐるみ（『NEW GAME!』）" },
-          { src: "https://ayas-archive.com/photos/renko-2020_1004-001.jpg",
+          { src: "https://ayas-archive.com/photos/renko-2020_1004-001.jpg", cx: 51.6, cy: 22.3, kind: "face",
             alt: "青いソファに座って黄色いクッションを抱く月岡恋鐘の着ぐるみ（『アイドルマスター シャイニーカラーズ』）" },
-          { src: "https://ayas-archive.com/photos/renko-2025_0905-001.jpg",
+          { src: "https://ayas-archive.com/photos/renko-2025_0905-001.jpg", cx: 56.0, cy: 28.8, kind: "face",
             alt: "カフェの丸テーブルに座り、グラスに手を添える月岡恋鐘の着ぐるみ（『アイドルマスター シャイニーカラーズ』）" },
-          { src: "https://ayas-archive.com/photos/totori-2025_1025-001.jpg",
+          { src: "https://ayas-archive.com/photos/totori-2025_1025-001.jpg", cx: 52.5, cy: 23.5, kind: "face",
             alt: "白い階段で金の杖を持ち、壁に手を添えるトトリの着ぐるみ（『トトリのアトリエ』）" },
-          { src: "https://ayas-archive.com/photos/tsukasa-2020_0926-001.jpg",
+          { src: "https://ayas-archive.com/photos/tsukasa-2020_0926-001.jpg", cx: 46.6, cy: 24.6, kind: "face",
             alt: "窓辺の光の中で黒いリボンを手にする絢辻詞の着ぐるみ（『アマガミ』）" },
-          { src: "https://ayas-archive.com/photos/yoshiko-2020_1121-004.jpg",
+          { src: "https://ayas-archive.com/photos/yoshiko-2020_1121-004.jpg", cx: 48.8, cy: 24.2, kind: "face",
             alt: "ステージの照明の中でポーズを取る津島善子の着ぐるみ（『ラブライブ！サンシャイン!!』）" },
-          { src: "https://ayas-archive.com/photos/renko-2025_1012-001.jpg",
+          { src: "https://ayas-archive.com/photos/renko-2025_1012-001.jpg", cx: 46.3, cy: 28.8, kind: "face",
             alt: "白い扉の前で片腕を上げてポーズを取る月岡恋鐘の着ぐるみ（『アイドルマスター シャイニーカラーズ』）" },
-          { src: "https://ayas-archive.com/photos/tsukasa-2020_0926-003.jpg",
+          { src: "https://ayas-archive.com/photos/tsukasa-2020_0926-003.jpg", cx: 56.6, cy: 24.5, kind: "face",
             alt: "ベッドの上に座り、手を胸元に添える絢辻詞の着ぐるみ（『アマガミ』）" },
-          { src: "https://ayas-archive.com/photos/renko-2020_1107-001.jpg",
+          { src: "https://ayas-archive.com/photos/renko-2020_1107-001.jpg", cx: 51.8, cy: 32.6, kind: "face",
             alt: "うさ耳の衣装でカメラへ手を伸ばす月岡恋鐘の着ぐるみ（『アイドルマスター シャイニーカラーズ』）" },
-          { src: "https://ayas-archive.com/photos/renko-2025_1014-001.jpg",
+          { src: "https://ayas-archive.com/photos/renko-2025_1014-001.jpg", cx: 54.0, cy: 21.4, kind: "face",
             alt: "ソファに座って焼き菓子を手にする月岡恋鐘の着ぐるみ（『アイドルマスター シャイニーカラーズ』）" },
-          { src: "https://ayas-archive.com/photos/totori-2025_1025-005.jpg",
+          { src: "https://ayas-archive.com/photos/totori-2025_1025-005.jpg", cx: 55.0, cy: 56.0, kind: "body",
             alt: "緑の見える窓に手を添え、外を眺めるトトリの後ろ姿の着ぐるみ（『トトリのアトリエ』）" },
-          { src: "https://ayas-archive.com/photos/totori-2025_1025-012.jpg",
+          { src: "https://ayas-archive.com/photos/totori-2025_1025-012.jpg", cx: 54.3, cy: 63.2, kind: "body",
             alt: "森を背に金の杖を横に構えるトトリの後ろ姿の着ぐるみ（『トトリのアトリエ』）" },
-          { src: "https://ayas-archive.com/photos/ayumu-2026_1206-001.jpg",
+          { src: "https://ayas-archive.com/photos/ayumu-2026_1206-001.jpg", cx: 52.1, cy: 23.2, kind: "face",
             alt: "ピンクの背景の前で両手でハートの形を作る上原歩夢の着ぐるみ（『ラブライブ！虹ヶ咲学園スクールアイドル同好会』）" },
-          { src: "https://ayas-archive.com/photos/setsuna-2026_1206-001.jpg",
+          { src: "https://ayas-archive.com/photos/setsuna-2026_1206-001.jpg", cx: 50.0, cy: 21.5, kind: "face",
             alt: "赤い背景の前で片手を伸ばす優木せつ菜の着ぐるみ（『ラブライブ！虹ヶ咲学園スクールアイドル同好会』）" }
         ];
         var topPhotoCur = topPhotoImg ? topPhotoImg.getAttribute("src") : "";
@@ -4567,6 +4622,23 @@
           if (topPhotoImg.parentElement) {
             topPhotoImg.parentElement.classList.remove("is-initial-totori");
             topPhotoImg.parentElement.classList.add("is-pool-photo");
+            /* the drawn photograph's measured centre
+               rides on the layer itself — as the
+               --pool-cx variable the stylesheet's pool
+               placement reads, and as data attributes
+               naming the centre and its kind — never
+               derived from the img's src or a file
+               name, so the placement fires in the
+               published form (whose build rewrites
+               src to a hashed name) exactly as here.
+               A pick without a measured centre falls
+               back to the frame's own centre, 50%. */
+            var poolCx = (typeof pick.cx === "number" && isFinite(pick.cx)) ? pick.cx : 50;
+            var poolCy = (typeof pick.cy === "number" && isFinite(pick.cy)) ? pick.cy : 50;
+            topPhotoImg.parentElement.style.setProperty("--pool-cx", poolCx + "%");
+            topPhotoImg.parentElement.setAttribute("data-center-x", String(poolCx));
+            topPhotoImg.parentElement.setAttribute("data-center-y", String(poolCy));
+            topPhotoImg.parentElement.setAttribute("data-center-kind", pick.kind === "body" ? "body" : "face");
           }
           topPhotoImg.src = pick.src;
           topPhotoImg.alt = pick.alt;
